@@ -13,7 +13,6 @@ use masonry::dpi::LogicalSize;
 use masonry::layout::AsUnit;
 use masonry_winit::app::{EventLoop, EventLoopBuilder};
 use winit::error::EventLoopError;
-use xilem::focus::Focusable as _;
 use xilem::style::Style;
 use xilem::view::{
     CrossAxisAlignment, checkbox, divider_h, flex_col, flex_row, indexed_stack, label, text_button,

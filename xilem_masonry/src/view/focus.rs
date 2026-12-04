@@ -3,14 +3,12 @@
 
 //! Modifiers for driving widget [text focus] from app code.
 //!
-//! These are exposed through the [`Focusable`] trait, which is implemented for every
-//! [`WidgetView`]:
-//!
-//! - [`focus_on_appear`](Focusable::focus_on_appear): a sticky policy. focus the control
-//!   each time it becomes visible (when it is created or un-stashed). This is useful
-//!   for Search bars or dialogs which capture the keyboard directly after appearing.
-//! - [`focus`](Focusable::focus): an imperative, edge-triggered command — focus on the
-//!   rising edge of a `bool`, the falling edge is ignored.
+//! Views backing
+//! - [`Style::focus_on_appear`](crate::style::Style::focus_on_appear): a sticky policy.
+//!   focus the control each time it becomes visible (when it is created or un-stashed).
+//!   This is useful for Search bars or dialogs which capture the keyboard directly after appearing.
+//! - [`Style::focus`](crate::style::Style::focus): an imperative, edge-triggered command.
+//!   focus on the rising edge of a `bool`, the falling edge is ignored.
 //!
 //! [text focus]: masonry::doc::internals_02_masonry_concepts#text-focus
 
@@ -19,59 +17,28 @@ use std::marker::PhantomData;
 use crate::core::{MessageCtx, MessageResult, Mut, View, ViewMarker};
 use crate::{Pod, ViewCtx, WidgetView};
 
-/// Adds focus modifiers to every [`WidgetView`].
-///
-/// See the [module documentation](self) for an overview.
-pub trait Focusable<State: 'static, Action: 'static>: WidgetView<State, Action> + Sized {
-    /// Requests [text focus] for this control each time it appears, i.e. when it is added to
-    /// the tree or un-stashed (e.g. shown again by an `indexed_stack`).
-    ///
-    /// This is a setting read at appear-time; passing `false` turns it off. If several
-    /// controls request focus-on-appear in the same frame, the first one in tree (tab) order
-    /// that contains a focusable widget gets chosen. Controls without a focusable
-    /// widget are skipped.
-    /// The focus target is resolved to the first focusable widget in this view's
-    /// subtree (the view's own widget if it is focusable), so it works for wrappers like
-    /// `text_input` whose focusable widget is nested.
-    ///
-    /// [text focus]: masonry::doc::internals_02_masonry_concepts#text-focus
-    fn focus_on_appear(self, on_appear: bool) -> FocusOnAppear<Self, State, Action> {
-        FocusOnAppear {
-            child: self,
-            on_appear,
-            phantom: PhantomData,
-        }
-    }
-
-    /// Imperatively moves [text focus] on the *edge* of `focused`:
-    ///
-    /// - on the rising edge (`false` -> `true`) this control's subtree takes focus;
-    /// - on the falling edge this controls ignores the signal.
-    ///
-    /// This is **edge-triggered, not level-triggered**: the initial value never fires (use
-    /// [`focus_on_appear`](Self::focus_on_appear) for focus-on-load), and a steady `true`
-    /// does not re-grab focus after the user tabs away. To focus again, toggle the value off
-    /// and on. Typically driven from a `bool` in app state.
-    ///
-    /// [text focus]: masonry::doc::internals_02_masonry_concepts#text-focus
-    fn focus(self, focused: bool) -> Focused<Self, State, Action> {
-        Focused {
-            child: self,
-            focused,
-            phantom: PhantomData,
-        }
+/// Constructors. Will be called from the `Style` trait.
+/// `child`, `on_appear`, `focused` and `phantom` are private to this file.
+pub(crate) fn focus_on_appear<V, State, Action>(
+    child: V,
+    on_appear: bool,
+) -> FocusOnAppear<V, State, Action> {
+    FocusOnAppear {
+        child,
+        on_appear,
+        phantom: PhantomData,
     }
 }
 
-impl<State, Action, V> Focusable<State, Action> for V
-where
-    State: 'static,
-    Action: 'static,
-    V: WidgetView<State, Action> + Sized,
-{
+pub(crate) fn focused<V, State, Action>(child: V, focused: bool) -> Focused<V, State, Action> {
+    Focused {
+        child,
+        focused,
+        phantom: PhantomData,
+    }
 }
 
-/// The view for [`Focusable::focus_on_appear`].
+/// The view for [`Style::focus_on_appear`](crate::style::Style::focus_on_appear).
 pub struct FocusOnAppear<V, State, Action> {
     child: V,
     on_appear: bool,
@@ -134,7 +101,7 @@ where
     }
 }
 
-/// The view for [`Focusable::focus`].
+/// The view for [`Style::focus`](crate::style::Style::focus).
 pub struct Focused<V, State, Action> {
     child: V,
     focused: bool,
