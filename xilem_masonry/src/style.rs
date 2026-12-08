@@ -15,7 +15,7 @@ use masonry::properties::{ContentColor, Dimensions, Gap, LineBreaking};
 use crate::WidgetView;
 use crate::view::{FocusOnAppear, Focused, Prop};
 
-/// Trait implemented by most widget views that lets you style their properties.
+/// Trait implemented by most widget views that lets you style their properties
 /// and control their [text focus](masonry::doc::internals_02_masonry_concepts#text-focus).
 ///
 /// Which methods you can use will depend whether the underlying widget implements [`UsesProperty`].
@@ -171,7 +171,6 @@ pub trait Style<State: 'static, Action: 'static>: WidgetView<State, Action> + Si
     ///
     /// [text focus]: masonry::doc::internals_02_masonry_concepts#text-focus
     fn focus_on_appear(self, on_appear: bool) -> FocusOnAppear<Self, State, Action> {
-        // Redirect to construtors in focus.rs
         crate::view::focus_on_appear(self, on_appear)
     }
 
